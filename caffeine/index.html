@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caffeine for Mac: keep your Mac awake, and know why</title>
+<meta name="description" content="Caffeine is a small menu bar app that keeps your Mac awake when you need it: for a set time, until an app quits, until a download finishes, or automatically by app, schedule, Wi-Fi, power and more.">
+<meta name="theme-color" content="#0D0D0F">
+<link rel="canonical" href="https://yanev.co/caffeine/">
+<meta property="og:title" content="Caffeine for Mac">
+<meta property="og:description" content="Keep your Mac awake, and know why.">
+<meta property="og:url" content="https://yanev.co/caffeine/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0D0D0F;
+    --panel: #17171B;
+    --panel2: #25252B;
+    --line: #2E2E35;
+    --fg: #F5F5F7;
+    --fg2: #D4D4DB;
+    --fg3: #A9A9B3;
+    --accent: #E0823F;
+    --accent-deep: #C25E22;
+    --display: "Barlow Condensed", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --gutter: clamp(16px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 "Barlow", system-ui, sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+  .flag { height: 24px; background: repeating-conic-gradient(var(--fg) 0% 25%, var(--bg) 0% 50%) 0 0 / 24px 24px; }
+  .wrap { flex: 1; padding: 0 var(--gutter) 32px; display: flex; flex-direction: column; }
+  .inner { max-width: 1180px; width: 100%; }
+
+  .eyebrow { font-family: var(--display); font-size: 16px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg3); }
+
+  header.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px 0; font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  header.top a:hover { color: var(--accent); }
+  header.top span { color: var(--fg3); }
+
+  /* Hero */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(24px, 5vw, 72px) 0 clamp(48px, 7vw, 96px); }
+  .stripe { position: absolute; left: calc(var(--gutter) * -1 - 4%); transform: skewX(-18deg); }
+  .stripe.main { top: clamp(64px, 8vw, 120px); width: 58%; height: clamp(56px, 8vw, 118px); background: var(--accent); }
+  .stripe.thin { top: calc(clamp(64px, 8vw, 120px) + clamp(56px, 8vw, 118px) + 12px); width: 36%; height: clamp(10px, 1.3vw, 18px); background: var(--fg); }
+  .hero-copy { position: relative; }
+  h1 { margin: 0; font: italic 800 clamp(64px, 12.5vw, 196px)/.86 var(--display); letter-spacing: -.01em; text-transform: uppercase; color: #fff; }
+  .tagline { margin: clamp(36px, 4.5vw, 64px) 0 0; font: italic 700 clamp(28px, 3.4vw, 46px)/1.02 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  .tagline em { font-style: inherit; color: var(--accent); }
+  .intro { margin: 18px 0 0; max-width: 540px; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: var(--fg2); }
+
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px 14px 22px; background: var(--accent); color: #140B04; font: italic 800 24px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; transform: skewX(-12deg); transition: background .12s, transform .12s; }
+  .btn > * { transform: skewX(12deg); }
+  .btn:hover { background: #F0954F; }
+  .btn[aria-disabled="true"] { background: var(--panel2); color: var(--fg2); cursor: default; }
+  .btn svg { width: 20px; height: 20px; }
+  .meta { font-family: var(--display); font-size: 15px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+  .meta b { color: var(--fg); font-weight: 700; }
+
+  /* Popover mock */
+  .shot { position: relative; justify-self: center; width: min(100%, 360px); }
+  .menubar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; height: 30px; padding: 0 14px; margin-bottom: 10px; border-radius: 8px; background: rgba(255,255,255,.06); color: var(--fg2); font-size: 13px; }
+  .menubar .cup { display: grid; margin-right: 2px; place-items: center; width: 26px; height: 22px; border-radius: 5px; background: rgba(255,255,255,.16); color: #fff; }
+  .pop { position: relative; padding: 16px 14px 12px; border-radius: 14px; background: linear-gradient(180deg, #2A2724, #211F1E); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.6); font: 13px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #ECECEC; }
+  .pop::before { content: ""; position: absolute; top: -7px; right: 122px; width: 14px; height: 14px; background: #2A2724; border-left: 1px solid rgba(255,255,255,.09); border-top: 1px solid rgba(255,255,255,.09); transform: rotate(45deg); }
+  .p-head { display: flex; align-items: center; gap: 11px; }
+  .badge { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: linear-gradient(180deg, #F29A47, #CC6129); box-shadow: 0 2px 10px rgba(224,130,63,.45); }
+  .badge svg { width: 18px; height: 18px; }
+  .p-title { font-weight: 600; font-size: 14px; }
+  .p-sub { color: #9A9A9F; font-size: 11.5px; }
+  .switch { margin-left: auto; width: 34px; height: 20px; border-radius: 10px; background: var(--accent); position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .sess { margin-top: 12px; padding: 10px 11px; border-radius: 11px; background: rgba(224,130,63,.13); border: 1px solid rgba(224,130,63,.3); }
+  .sess-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .sess small { display: block; color: #9A9A9F; font-size: 11px; }
+  .sess strong { font-weight: 500; }
+  .count { font: 600 21px/1 ui-rounded, -apple-system, sans-serif; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bar { height: 4px; margin: 9px 0; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 38%; background: var(--accent); }
+  .pills { display: flex; gap: 6px; }
+  .pill { padding: 3px 10px; border-radius: 20px; background: rgba(255,255,255,.08); font-size: 11.5px; font-weight: 500; }
+  .pill.stop { margin-left: auto; color: #FF6B5E; }
+  .lbl { margin: 12px 0 6px 2px; color: #9A9A9F; font-size: 11.5px; font-weight: 500; }
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .tile { padding: 6px 0 5px; border-radius: 8px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.06); text-align: center; }
+  .tile b { display: block; font: 600 15px/1.05 ui-rounded, -apple-system, sans-serif; }
+  .tile span { font-size: 8.5px; color: #9A9A9F; }
+  .card { border-radius: 10px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06); }
+  .row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; }
+  .row + .row { border-top: 1px solid rgba(255,255,255,.07); }
+  .ico { display: grid; place-items: center; width: 21px; height: 21px; flex: none; border-radius: 6px; color: #fff; font-size: 11px; }
+  .row .end { margin-left: auto; color: #9A9A9F; font-size: 11px; }
+  .row .go { margin-left: auto; color: var(--accent); font-size: 12px; }
+
+  /* Sections */
+  section.block { padding-top: clamp(48px, 7vw, 96px); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-bottom: 14px; border-bottom: 4px solid var(--accent); margin-bottom: 4px; }
+  h2 { margin: 0; font: italic 800 clamp(40px, 6vw, 84px)/.9 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
+  .lede { max-width: 640px; margin: 18px 0 26px; font-size: clamp(17px, 1.5vw, 20px); color: var(--fg2); }
+
+  .laps { display: flex; flex-direction: column; gap: 4px; }
+  .lap { display: flex; align-items: stretch; background: var(--panel); min-height: 76px; }
+  .lap .rail { width: 8px; flex: none; background: var(--fg); }
+  .lap.lead .rail { background: var(--accent); }
+  .lap .pos { display: flex; align-items: center; justify-content: center; width: 64px; flex: none; background: var(--panel2); font: italic 800 28px var(--display); }
+  .lap .body { flex: 1; display: grid; grid-template-columns: minmax(180px, 320px) 1fr; align-items: center; gap: 4px 28px; padding: 14px 22px; }
+  .lap .name { font: italic 700 clamp(24px, 2.6vw, 36px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  .lap .desc { color: var(--fg2); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px; }
+  .cell { position: relative; padding: 22px 22px 24px; background: var(--panel); border-top: 4px solid var(--panel2); transition: border-color .12s, background .12s; }
+  .cell:hover { background: var(--panel2); border-top-color: var(--accent); }
+  .cell .k { display: block; margin-bottom: 8px; font: italic 700 26px/1 var(--display); text-transform: uppercase; }
+  .cell p { margin: 0; color: var(--fg2); }
+  .cell .num { position: absolute; top: 18px; right: 20px; font: italic 800 18px var(--display); color: var(--fg3); }
+
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .split .cell { padding: 28px; }
+  .split .cell .k { font-size: 32px; }
+  .split ul { margin: 14px 0 0; padding: 0; list-style: none; }
+  .split li { position: relative; padding: 7px 0 7px 22px; color: var(--fg2); border-top: 1px solid var(--line); }
+  .split li::before { content: ""; position: absolute; left: 0; top: 15px; width: 10px; height: 10px; background: var(--accent); transform: skewX(-18deg); }
+
+  pre { margin: 0; padding: 22px 24px; background: var(--panel); border-left: 8px solid var(--accent); overflow-x: auto; font: 14.5px/1.75 var(--mono); color: var(--fg2); }
+  pre .c { color: var(--fg3); }
+  pre .p { color: var(--accent); user-select: none; }
+  .auto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+  .auto .cell { display: flex; flex-direction: column; }
+
+  .install { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; counter-reset: step; }
+  .install .cell { padding-top: 64px; }
+  .install .cell::before { counter-increment: step; content: counter(step); position: absolute; top: 14px; left: 22px; font: italic 800 44px/1 var(--display); color: var(--accent); }
+
+  .closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: clamp(48px, 7vw, 96px); padding: clamp(24px, 3vw, 40px); background: var(--accent); color: #140B04; transform: skewX(-6deg); }
+  .closing > * { transform: skewX(6deg); }
+  .closing strong { font: italic 800 clamp(34px, 5vw, 68px)/.92 var(--display); text-transform: uppercase; }
+  .closing .btn { background: #140B04; color: var(--fg); }
+  .closing .btn[aria-disabled="true"] { background: rgba(20,11,4,.85); color: var(--fg2); }
+
+  footer.copy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: auto; padding-top: 56px; font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+  footer.copy a:hover { color: var(--fg); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .stripe.main { width: 82%; }
+    .stripe.thin { width: 52%; }
+    .lap .body { grid-template-columns: 1fr; }
+    .split, .auto, .install { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .cell { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="flag" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="top">
+      <a href="/">yanev.co</a>
+      <span>Caffeine for macOS</span>
+    </header>
+
+    <main class="inner">
+      <section class="hero">
+        <div class="stripe main" aria-hidden="true"></div>
+        <div class="stripe thin" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <h1>Caffeine</h1>
+          <p class="tagline">Keep your Mac awake.<br><em>And know why.</em></p>
+          <p class="intro">A small menu bar app that stops your Mac from sleeping when you need it to: for an hour, until an app quits, until a download finishes, or automatically while you work.</p>
+          <div class="cta">
+            <!-- Replace with: <a class="btn" href="/caffeine/Caffeine.dmg" download> once the notarized build is up. -->
+            <span class="btn" aria-disabled="true">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg></span>
+              <span>Download coming soon</span>
+            </span>
+            <span class="meta"><b>Free</b> &middot; macOS 14 Sonoma or later &middot; Apple silicon &amp; Intel</span>
+          </div>
+        </div>
+
+        <div class="shot" aria-label="Caffeine's menu bar popover keeping the Mac awake for 1 hour, with 23 minutes left" role="img">
+          <div class="menubar" aria-hidden="true">
+            <span class="cup">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm12 1h1.5a2.5 2.5 0 0 1 0 5H16v-1.6h1.5a.9.9 0 0 0 0-1.8H16V10ZM3 20.5h15v1.5H3z"/></svg>
+            </span>
+            <span>Mon 21 Dec&nbsp;&nbsp;10:37</span>
+          </div>
+          <div class="pop" aria-hidden="true">
+            <div class="p-head">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm12 1h1.5a2.5 2.5 0 0 1 0 5H16v-1.6h1.5a.9.9 0 0 0 0-1.8H16V10ZM3 20.5h15v1.5H3zM8 2.5c1 1.2-1 2 0 3.5M11.5 2.5c1 1.2-1 2 0 3.5" stroke="#fff" stroke-width="1.3" fill-rule="evenodd"/></svg></span>
+              <div>
+                <div class="p-title">Keeping Mac &amp; display awake</div>
+                <div class="p-sub">2 active reasons</div>
+              </div>
+              <span class="switch"></span>
+            </div>
+            <div class="sess">
+              <div class="sess-row">
+                <div><small>Manual session</small><strong>Until 11:00</strong></div>
+                <span class="count">22:41</span>
+              </div>
+              <div class="bar"><i></i></div>
+              <div class="pills"><span class="pill">+15 min</span><span class="pill">+1 hour</span><span class="pill stop">Stop</span></div>
+            </div>
+            <div class="lbl">Keep awake for</div>
+            <div class="tiles">
+              <div class="tile"><b>15</b><span>min</span></div>
+              <div class="tile"><b>30</b><span>min</span></div>
+              <div class="tile"><b>1</b><span>hour</span></div>
+              <div class="tile"><b>2</b><span>hours</span></div>
+              <div class="tile"><b>5</b><span>hours</span></div>
+              <div class="tile"><b>∞</b><span>always</span></div>
+            </div>
+            <div class="lbl">Why it's awake</div>
+            <div class="card">
+              <div class="row"><span class="ico" style="background:var(--accent)">✋</span>Manual: until 11:00<span class="end">▭</span></div>
+              <div class="row"><span class="ico" style="background:#3B82F6">▣</span>Xcode is running</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="start">
+        <div class="head"><h2 id="start">One click</h2><span class="eyebrow">Manual sessions</span></div>
+        <p class="lede">Open the menu, pick how long. The countdown sits right there, and you can add time or stop whenever you like.</p>
+        <div class="laps">
+          <div class="lap lead"><span class="rail"></span><span class="pos">P1</span><span class="body"><span class="name">For a while</span><span class="desc">15 minutes to 5 hours, or indefinitely. Left-click the menu bar icon to toggle your default.</span></span></div>
+          <div class="lap"><span class="rail"></span><span class="pos">P2</span><span class="body"><span class="name">Until a time</span><span class="desc">“Until 18:30” keeps it awake through the end of your day, then lets it rest.</span></span></div>
+          <div class="lap"><span class="rail"></span><span class="pos">P3</span><span class="body"><span class="name">Until an app quits</span><span class="desc">Pick a running app. When it closes, so does the session.</span></span></div>
+          <div class="lap"><span class="rail"></span><span class="pos">P4</span><span class="body"><span class="name">Until idle</span><span class="desc">Stays awake while CPU or network is busy, then stops once things have been quiet for a minute. Made for downloads, builds and exports.</span></span></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="triggers">
+        <div class="head"><h2 id="triggers">On autopilot</h2><span class="eyebrow">Automatic triggers</span></div>
+        <p class="lede">Set the rules once. Caffeine wakes up and stands down on its own, and each rule can keep the display on too, or let it dim.</p>
+        <div class="grid">
+          <div class="cell"><span class="num">01</span><span class="k">Apps</span><p>While Keynote, Zoom or a game is running, or only while it's in front.</p></div>
+          <div class="cell"><span class="num">02</span><span class="k">Schedule</span><p>Weekdays 9 to 6, or any hours on any days you pick.</p></div>
+          <div class="cell"><span class="num">03</span><span class="k">Power adapter</span><p>Stay awake whenever the charger is plugged in.</p></div>
+          <div class="cell"><span class="num">04</span><span class="k">Wi-Fi</span><p>On your office or studio network, and nowhere else.</p></div>
+          <div class="cell"><span class="num">05</span><span class="k">External display</span><p>Docked at a desk with a monitor? Stay on.</p></div>
+          <div class="cell"><span class="num">06</span><span class="k">Audio</span><p>While music, a podcast or a call is playing.</p></div>
+          <div class="cell"><span class="num">07</span><span class="k">Activity</span><p>When CPU or network stays busy, for long renders and big uploads.</p></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="why">
+        <div class="head"><h2 id="why">No mysteries</h2><span class="eyebrow">Transparency &amp; safety</span></div>
+        <div class="split">
+          <div class="cell">
+            <span class="k">Why is it awake?</span>
+            <p>Every reason Caffeine is holding the Mac awake is listed in the menu. So is every other app doing the same, like a browser tab with a video or a stuck background process, with its icon and what it's asking for.</p>
+            <ul>
+              <li>See which rules are active right now</li>
+              <li>Spot the other apps blocking sleep</li>
+              <li>Tell at a glance whether the display stays on</li>
+            </ul>
+          </div>
+          <div class="cell">
+            <span class="k">Guard rails</span>
+            <p>Keeping a Mac awake shouldn't flatten its battery or cook it in a bag. Caffeine backs off on its own when it should.</p>
+            <ul>
+              <li>Stops below a battery level you choose</li>
+              <li>Optionally stops in Low Power Mode</li>
+              <li>Lid-closed mode for clamshell work, switched off if the Mac runs hot</li>
+              <li>A notification before a timed session ends</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="automate">
+        <div class="head"><h2 id="automate">Scriptable</h2><span class="eyebrow">Hotkey &middot; Shortcuts &middot; URL &middot; CLI</span></div>
+        <p class="lede">A global hotkey to toggle it. Shortcuts actions to start, stop, toggle and check it. A <code>caffeine://</code> URL scheme, and a command-line tool for your scripts.</p>
+        <div class="auto">
+          <pre><span class="c"># keep awake for 90 minutes, display on</span>
+<span class="p">$ </span>caffeinectl start 90 --display
+
+<span class="c"># until a clock time</span>
+<span class="p">$ </span>caffeinectl until 18:30
+
+<span class="c"># wrap a long job</span>
+<span class="p">$ </span>caffeinectl start &amp;&amp; make release; caffeinectl stop</pre>
+          <pre><span class="c"># from anywhere that opens URLs</span>
+<span class="p">$ </span>open "caffeine://start?minutes=30"
+<span class="p">$ </span>open "caffeine://until?time=18:30&amp;display=1"
+<span class="p">$ </span>open "caffeine://extend?minutes=15"
+<span class="p">$ </span>open "caffeine://stop"</pre>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="install">
+        <div class="head"><h2 id="install">Get going</h2><span class="eyebrow">Install</span></div>
+        <div class="install">
+          <div class="cell"><span class="k">Download</span><p>Get the disk image. It's signed and notarized by Apple, so it opens without warnings.</p></div>
+          <div class="cell"><span class="k">Drag to Applications</span><p>Open it once and a coffee cup appears in your menu bar. No Dock icon, no clutter.</p></div>
+          <div class="cell"><span class="k">Click the cup</span><p>Left-click toggles. Right-click or ⌥-click opens the menu and settings.</p></div>
+        </div>
+      </section>
+
+      <div class="closing">
+        <strong>Stay awake.<br>On your terms.</strong>
+        <span class="btn" aria-disabled="true"><span>Download coming soon</span></span>
+      </div>
+    </main>
+
+    <footer class="copy">
+      <span>&copy; 2026 Nikolay Yanev</span>
+      <a href="/">&larr; yanev.co</a>
+    </footer>
+  </div>
+
+  <div class="flag" aria-hidden="true"></div>
+</div>
+</body>
+</html>

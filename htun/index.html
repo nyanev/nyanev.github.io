@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>htun: share your localhost over HTTPS</title>
+<meta name="description" content="htun is a self-hosted tunnel: one command gives an app on your Mac a public HTTPS address, with a live request inspector, WebSockets, custom subdomains and automatic reconnects.">
+<meta name="theme-color" content="#0D0D0F">
+<link rel="canonical" href="https://yanev.co/htun/">
+<meta property="og:title" content="htun: share your localhost over HTTPS">
+<meta property="og:description" content="One command. A public HTTPS URL for the app on your laptop.">
+<meta property="og:url" content="https://yanev.co/htun/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚇</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0D0D0F;
+    --panel: #17171B;
+    --panel2: #25252B;
+    --line: #2E2E35;
+    --fg: #F5F5F7;
+    --fg2: #D4D4DB;
+    --fg3: #A9A9B3;
+    --accent: #2BD66B;
+    --accent-hover: #4FE487;
+    --ink: #04140A;
+    --display: "Barlow Condensed", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --gutter: clamp(16px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 "Barlow", system-ui, sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  code { font: .92em var(--mono); color: var(--fg); }
+
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+  .flag { height: 24px; background: repeating-conic-gradient(var(--fg) 0% 25%, var(--bg) 0% 50%) 0 0 / 24px 24px; }
+  .wrap { flex: 1; padding: 0 var(--gutter) 32px; display: flex; flex-direction: column; }
+  .inner { max-width: 1180px; width: 100%; }
+
+  .eyebrow { font-family: var(--display); font-size: 16px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg3); }
+
+  header.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px 0; font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  header.top a:hover { color: var(--accent); }
+  header.top span { color: var(--fg3); }
+
+  /* Hero */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(24px, 5vw, 72px) 0 clamp(48px, 7vw, 96px); }
+  .stripe { position: absolute; left: calc(var(--gutter) * -1 - 4%); transform: skewX(-18deg); }
+  .stripe.main { top: clamp(64px, 8vw, 120px); width: 52%; height: clamp(56px, 8vw, 118px); background: var(--accent); }
+  .stripe.thin { top: calc(clamp(64px, 8vw, 120px) + clamp(56px, 8vw, 118px) + 12px); width: 32%; height: clamp(10px, 1.3vw, 18px); background: var(--fg); }
+  .hero-copy { position: relative; }
+  h1 { margin: 0; font: italic 800 clamp(80px, 15vw, 230px)/.86 var(--display); letter-spacing: -.01em; text-transform: uppercase; color: #fff; }
+  .tagline { margin: clamp(36px, 4.5vw, 64px) 0 0; font: italic 700 clamp(28px, 3.4vw, 46px)/1.02 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  .tagline em { font-style: inherit; color: var(--accent); }
+  .intro { margin: 18px 0 0; max-width: 540px; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: var(--fg2); }
+
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px 14px 22px; background: var(--accent); color: var(--ink); font: italic 800 24px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; transform: skewX(-12deg); transition: background .12s; }
+  .btn > * { transform: skewX(12deg); }
+  .btn:hover { background: var(--accent-hover); }
+  .btn svg { width: 20px; height: 20px; }
+  .meta { font-family: var(--display); font-size: 15px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+  .meta b { color: var(--fg); font-weight: 700; }
+
+  /* Terminal mock */
+  .shot { position: relative; justify-self: center; width: min(100%, 520px); }
+  .term { border-radius: 12px; background: #141416; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.6); overflow: hidden; }
+  .term-bar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; background: #1E1E22; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .term-bar i { width: 12px; height: 12px; border-radius: 50%; background: #3A3A40; }
+  .term-bar i:nth-child(1) { background: #FF5F57; } .term-bar i:nth-child(2) { background: #FEBC2E; } .term-bar i:nth-child(3) { background: #28C840; }
+  .term-bar span { margin-left: auto; margin-right: auto; padding-right: 52px; color: #8A8A92; font: 12px -apple-system, BlinkMacSystemFont, sans-serif; }
+  .term pre { margin: 0; padding: 18px 20px 20px; border: 0; background: none; font: 13.5px/1.7 var(--mono); color: var(--fg2); white-space: pre; overflow-x: auto; }
+  .t-p { color: var(--accent); user-select: none; }
+  .t-k { color: var(--fg3); }
+  .t-ok { color: var(--accent); font-weight: 600; }
+  .t-url { color: #fff; text-decoration: underline; text-decoration-color: rgba(43,214,107,.6); text-underline-offset: 3px; }
+  .t-200 { color: var(--accent); } .t-101 { color: #7CC4FF; } .t-304 { color: var(--fg3); }
+  .cursor { display: inline-block; width: 8px; height: 1.1em; vertical-align: -3px; background: var(--fg2); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Sections */
+  section.block { padding-top: clamp(48px, 7vw, 96px); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-bottom: 14px; border-bottom: 4px solid var(--accent); margin-bottom: 4px; }
+  h2 { margin: 0; font: italic 800 clamp(40px, 6vw, 84px)/.9 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
+  .lede { max-width: 640px; margin: 18px 0 26px; font-size: clamp(17px, 1.5vw, 20px); color: var(--fg2); }
+
+  .laps { display: flex; flex-direction: column; gap: 4px; }
+  .lap { display: flex; align-items: stretch; background: var(--panel); min-height: 76px; }
+  .lap .rail { width: 8px; flex: none; background: var(--fg); }
+  .lap.lead .rail { background: var(--accent); }
+  .lap .pos { display: flex; align-items: center; justify-content: center; width: 64px; flex: none; background: var(--panel2); font: italic 800 28px var(--display); }
+  .lap .body { flex: 1; display: grid; grid-template-columns: minmax(180px, 320px) 1fr; align-items: center; gap: 4px 28px; padding: 14px 22px; }
+  .lap .name { font: italic 700 clamp(24px, 2.6vw, 36px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  .lap .desc { color: var(--fg2); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px; }
+  .cell { position: relative; padding: 22px 22px 24px; background: var(--panel); border-top: 4px solid var(--panel2); transition: border-color .12s, background .12s; }
+  .cell:hover { background: var(--panel2); border-top-color: var(--accent); }
+  .cell .k { display: block; margin-bottom: 8px; font: italic 700 26px/1 var(--display); text-transform: uppercase; }
+  .cell p { margin: 0; color: var(--fg2); }
+  .cell .num { position: absolute; top: 18px; right: 20px; font: italic 800 18px var(--display); color: var(--fg3); }
+
+  pre.code { margin: 0; padding: 22px 24px; background: var(--panel); border-left: 8px solid var(--accent); overflow-x: auto; font: 14.5px/1.75 var(--mono); color: var(--fg2); }
+  pre.code .c { color: var(--fg3); }
+  pre.code .p { color: var(--accent); user-select: none; }
+
+  .flow { display: grid; grid-template-columns: repeat(5, auto); align-items: center; justify-content: space-between; gap: 4px; padding: clamp(20px, 3vw, 32px); background: var(--panel); }
+  .node { padding: 14px 18px; background: var(--panel2); text-align: center; }
+  .node b { display: block; font: italic 700 clamp(20px, 2.2vw, 28px)/1 var(--display); text-transform: uppercase; }
+  .node small { display: block; margin-top: 6px; color: var(--fg3); font-size: 13px; }
+  .node.hub { background: var(--accent); color: var(--ink); }
+  .node.hub small { color: rgba(4,20,10,.75); }
+  .wire { min-width: 40px; text-align: center; font: italic 700 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--fg3); }
+  .wire::after { content: ""; display: block; height: 4px; margin-top: 6px; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 16px); }
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+
+  .install { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; counter-reset: step; }
+  .install .cell { padding-top: 64px; }
+  .install .cell::before { counter-increment: step; content: counter(step); position: absolute; top: 14px; left: 22px; font: italic 800 44px/1 var(--display); color: var(--accent); }
+  .install .cell code.cmd { display: block; margin-top: 12px; padding: 10px 12px; background: var(--bg); color: var(--fg2); font-size: 12.5px; overflow-x: auto; white-space: nowrap; }
+
+  .closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: clamp(48px, 7vw, 96px); padding: clamp(24px, 3vw, 40px); background: var(--accent); color: var(--ink); transform: skewX(-6deg); }
+  .closing > * { transform: skewX(6deg); }
+  .closing strong { font: italic 800 clamp(34px, 5vw, 68px)/.92 var(--display); text-transform: uppercase; }
+  .closing .btn { background: var(--ink); color: var(--fg); }
+  .closing .btn:hover { background: #0B2615; }
+
+  footer.copy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: auto; padding-top: 56px; font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+  footer.copy a:hover { color: var(--fg); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .stripe.main { width: 82%; }
+    .stripe.thin { width: 52%; }
+    .lap .body { grid-template-columns: 1fr; }
+    .install, .notes { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; justify-content: stretch; }
+    .wire { padding: 4px 0; }
+    .wire::after { width: 4px; height: 22px; margin: 6px auto 0; background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 10px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .cell { transition: none; }
+    .cursor { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="flag" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="top">
+      <a href="/">yanev.co</a>
+      <span>htun &middot; HTTP tunnels</span>
+    </header>
+
+    <main class="inner">
+      <section class="hero">
+        <div class="stripe main" aria-hidden="true"></div>
+        <div class="stripe thin" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <h1>htun</h1>
+          <p class="tagline">Your localhost.<br><em>On the internet.</em></p>
+          <p class="intro">One command gives the app running on your laptop a public HTTPS address. Show a client your work in progress, test a webhook, or open your dev build on your phone, with no deploy and no router settings.</p>
+          <div class="cta">
+            <a class="btn" href="mailto:nikolay@yanev.co?subject=htun%20access">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
+              <span>Request access</span>
+            </a>
+            <span class="meta"><b>Invite only</b> &middot; macOS &middot; Apple silicon &amp; Intel &middot; Self-hosted</span>
+          </div>
+        </div>
+
+        <div class="shot" role="img" aria-label="A terminal running 'htun http 3000', which prints the public address https://demo.tunnel.yanev.co and a live list of incoming requests">
+          <div class="term" aria-hidden="true">
+            <div class="term-bar"><i></i><i></i><i></i><span>zsh</span></div>
+<pre><span class="t-p">$ </span>htun http 3000 --subdomain demo
+
+  <span class="t-ok">htun    online</span>
+  <span class="t-k">Forwarding</span>   <span class="t-url">https://demo.tunnel.yanev.co</span> → localhost:3000
+  <span class="t-k">Inspector</span>    http://127.0.0.1:4040
+
+  <span class="t-k">GET </span> /                     <span class="t-200">200</span>   12ms
+  <span class="t-k">GET </span> /assets/app.js        <span class="t-200">200</span>    4ms
+  <span class="t-k">GET </span> /ws                   <span class="t-101">101</span>  live
+  <span class="t-k">POST</span> /api/webhooks/stripe   <span class="t-200">200</span>   31ms
+  <span class="t-k">GET </span> /favicon.ico           <span class="t-304">304</span>    1ms
+<span class="cursor"></span></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="start">
+        <div class="head"><h2 id="start">Three steps</h2><span class="eyebrow">From zero to a public link</span></div>
+        <p class="lede">No account to create, no config file to write. Your invite comes with a one-line installer that also signs you in.</p>
+        <div class="laps">
+          <div class="lap lead"><span class="rail"></span><span class="pos">P1</span><span class="body"><span class="name">Install</span><span class="desc">Paste the line from your invite into Terminal. It puts <code>htun</code> on your PATH and saves your token. No <code>sudo</code>, and no Gatekeeper warnings.</span></span></div>
+          <div class="lap"><span class="rail"></span><span class="pos">P2</span><span class="body"><span class="name">Share</span><span class="desc"><code>htun http 3000</code> prints a public HTTPS link for whatever runs on port 3000. Add <code>--subdomain</code> to keep the same address every time.</span></span></div>
+          <div class="lap"><span class="rail"></span><span class="pos">P3</span><span class="body"><span class="name">Watch</span><span class="desc">Open <code>localhost:4040</code> to see every request with its headers and body, and replay any of them with one click.</span></span></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="features">
+        <div class="head"><h2 id="features">Built in</h2><span class="eyebrow">What you get</span></div>
+        <div class="grid">
+          <div class="cell"><span class="num">01</span><span class="k">Real HTTPS</span><p>Every tunnel gets a valid Let's Encrypt certificate. Browsers and webhook senders trust it.</p></div>
+          <div class="cell"><span class="num">02</span><span class="k">Your subdomain</span><p>Pick a name like <code>myapp</code> and keep it. A random one is there when you don't care.</p></div>
+          <div class="cell"><span class="num">03</span><span class="k">WebSockets</span><p>Upgrades and streaming responses pass straight through, so hot reload and live apps just work.</p></div>
+          <div class="cell"><span class="num">04</span><span class="k">Inspector</span><p>A live request log with pretty-printed JSON bodies, plus replay for debugging webhooks.</p></div>
+          <div class="cell"><span class="num">05</span><span class="k">Reconnects</span><p>Wi-Fi drops, laptop sleeps: the client reconnects on its own and keeps your address.</p></div>
+          <div class="cell"><span class="num">06</span><span class="k">Any target</span><p>Forward to a port on your Mac, or to any host your Mac can reach, like a device on your LAN.</p></div>
+          <div class="cell"><span class="num">07</span><span class="k">Vite friendly</span><p><code>--rewrite-host</code> sends <code>Host: localhost</code> for dev servers that only answer to it.</p></div>
+          <div class="cell"><span class="num">08</span><span class="k">One binary</span><p>Client, server and a forward proxy in a single Rust executable, with no runtime to install.</p></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="how">
+        <div class="head"><h2 id="how">Under the hood</h2><span class="eyebrow">How it works</span></div>
+        <p class="lede">Your Mac dials out to the htun server, so nothing on your network needs to open. Each visitor's request travels back down that one connection.</p>
+        <div class="flow" role="img" aria-label="A visitor's browser connects over HTTPS to the htun server, which routes by subdomain and sends the request through one encrypted connection to the htun client on your Mac, which calls your app on localhost">
+          <div class="node"><b>Browser</b><small>visitor anywhere</small></div>
+          <div class="wire">https</div>
+          <div class="node hub"><b>htun server</b><small>tunnel.yanev.co</small></div>
+          <div class="wire">one TLS link</div>
+          <div class="node"><b>Your Mac</b><small>htun &rarr; localhost:3000</small></div>
+        </div>
+        <div class="notes">
+          <div class="cell"><span class="k">Outbound only</span><p>The client opens one connection on port 443. It works behind NAT, hotel Wi-Fi and most corporate firewalls.</p></div>
+          <div class="cell"><span class="k">Multiplexed</span><p>Every request gets its own stream inside that connection, so a slow download never blocks a fast API call.</p></div>
+          <div class="cell"><span class="k">Token protected</span><p>Only invited tokens can open tunnels, and reserved names belong to their owner.</p></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="cli">
+        <div class="head"><h2 id="cli">Cheat sheet</h2><span class="eyebrow">Commands</span></div>
+        <pre class="code"><span class="c"># share port 3000 at a random address</span>
+<span class="p">$ </span>htun http 3000
+
+<span class="c"># keep the same address: https://myapp.tunnel.yanev.co</span>
+<span class="p">$ </span>htun http 3000 --subdomain myapp
+
+<span class="c"># a Vite or Next dev server that checks the Host header</span>
+<span class="p">$ </span>htun http 5173 --rewrite-host
+
+<span class="c"># something else on your network</span>
+<span class="p">$ </span>htun http 192.168.1.10:8080</pre>
+      </section>
+
+      <section class="block" aria-labelledby="install">
+        <div class="head"><h2 id="install">Got an invite?</h2><span class="eyebrow">Install</span></div>
+        <div class="install">
+          <div class="cell"><span class="k">Open Terminal</span><p>Paste the line from your invite. Your personal token is already in it.</p><code class="cmd">curl -fsSL https://tunnel.yanev.co/install.sh | sh -s -- &lt;token&gt;</code></div>
+          <div class="cell"><span class="k">New window</span><p>Open a fresh Terminal window so your shell picks up <code>htun</code>.</p></div>
+          <div class="cell"><span class="k">Share</span><p>Start your app, then run <code>htun http</code> with its port. The first visit takes a few seconds while the certificate is issued.</p></div>
+        </div>
+      </section>
+
+      <div class="closing">
+        <strong>Want a tunnel?<br>Just ask.</strong>
+        <a class="btn" href="mailto:nikolay@yanev.co?subject=htun%20access"><span>Request access</span></a>
+      </div>
+    </main>
+
+    <footer class="copy">
+      <span>&copy; 2026 Nikolay Yanev</span>
+      <a href="/">&larr; yanev.co</a>
+    </footer>
+  </div>
+
+  <div class="flag" aria-hidden="true"></div>
+</div>
+</body>
+</html>

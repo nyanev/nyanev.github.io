@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>htun: share your localhost over HTTPS</title>
-<meta name="description" content="htun is a self-hosted tunnel: one command gives an app on your Mac a public HTTPS address, with a live request inspector, WebSockets, custom subdomains and automatic reconnects.">
+<meta name="description" content="htun is a self-hosted tunnel: one command gives an app on your Mac, Linux or Windows machine a public HTTPS address, with a live request inspector, WebSockets, custom subdomains and automatic reconnects.">
 <meta name="theme-color" content="#0D0D0F">
 <link rel="canonical" href="https://yanev.co/htun/">
 <meta property="og:title" content="htun: share your localhost over HTTPS">
@@ -106,6 +106,12 @@
   .cell p { margin: 0; color: var(--fg2); }
   .cell .num { position: absolute; top: 18px; right: 20px; font: italic 800 18px var(--display); color: var(--fg3); }
 
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .split .cell { padding: 28px; }
+  .split .cell .k { font-size: 32px; }
+  .split ul { margin: 14px 0 0; padding: 0; list-style: none; }
+  .split li { position: relative; padding: 7px 0 7px 22px; color: var(--fg2); border-top: 1px solid var(--line); }
+  .split li::before { content: ""; position: absolute; left: 0; top: 15px; width: 10px; height: 10px; background: var(--accent); transform: skewX(-18deg); }
   pre.code { margin: 0; padding: 22px 24px; background: var(--panel); border-left: 8px solid var(--accent); overflow-x: auto; font: 14.5px/1.75 var(--mono); color: var(--fg2); }
   pre.code .c { color: var(--fg3); }
   pre.code .p { color: var(--accent); user-select: none; }
@@ -123,6 +129,8 @@
   .install { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; counter-reset: step; }
   .install .cell { padding-top: 64px; }
   .install .cell::before { counter-increment: step; content: counter(step); position: absolute; top: 14px; left: 22px; font: italic 800 44px/1 var(--display); color: var(--accent); }
+  .install .os { display: block; margin-top: 14px; font: 700 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--fg3); }
+  .install .os + code.cmd { margin-top: 6px; }
   .install .cell code.cmd { display: block; margin-top: 12px; padding: 10px 12px; background: var(--bg); color: var(--fg2); font-size: 12.5px; overflow-x: auto; white-space: nowrap; }
 
   .closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: clamp(48px, 7vw, 96px); padding: clamp(24px, 3vw, 40px); background: var(--accent); color: var(--ink); transform: skewX(-6deg); }
@@ -139,7 +147,7 @@
     .stripe.main { width: 82%; }
     .stripe.thin { width: 52%; }
     .lap .body { grid-template-columns: 1fr; }
-    .install, .notes { grid-template-columns: 1fr; }
+    .install, .notes, .split { grid-template-columns: 1fr; }
     .flow { grid-template-columns: 1fr; justify-content: stretch; }
     .wire { padding: 4px 0; }
     .wire::after { width: 4px; height: 22px; margin: 6px auto 0; background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 10px); }
@@ -167,13 +175,13 @@
         <div class="hero-copy">
           <h1>htun</h1>
           <p class="tagline">Your localhost.<br><em>On the internet.</em></p>
-          <p class="intro">One command gives the app running on your laptop a public HTTPS address. Show a client your work in progress, test a webhook, or open your dev build on your phone, with no deploy and no router settings.</p>
+          <p class="intro">One command gives the app running on your computer a public HTTPS address. Show a client your work in progress, test a webhook, or open your dev build on your phone, with no deploy and no router settings.</p>
           <div class="cta">
             <a class="btn" href="mailto:nikolay@yanev.co?subject=htun%20access">
               <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
               <span>Request access</span>
             </a>
-            <span class="meta"><b>Invite only</b> &middot; macOS &middot; Apple silicon &amp; Intel &middot; Self-hosted</span>
+            <span class="meta"><b>Invite only</b> &middot; macOS &middot; Linux &middot; Windows &middot; Self-hosted</span>
           </div>
         </div>
 
@@ -200,8 +208,8 @@
         <div class="head"><h2 id="start">Three steps</h2><span class="eyebrow">From zero to a public link</span></div>
         <p class="lede">No account to create, no config file to write. Your invite comes with a one-line installer that also signs you in.</p>
         <div class="laps">
-          <div class="lap lead"><span class="rail"></span><span class="pos">P1</span><span class="body"><span class="name">Install</span><span class="desc">Paste the line from your invite into Terminal. It puts <code>htun</code> on your PATH and saves your token. No <code>sudo</code>, and no Gatekeeper warnings.</span></span></div>
-          <div class="lap"><span class="rail"></span><span class="pos">P2</span><span class="body"><span class="name">Share</span><span class="desc"><code>htun http 3000</code> prints a public HTTPS link for whatever runs on port 3000. Add <code>--subdomain</code> to keep the same address every time.</span></span></div>
+          <div class="lap lead"><span class="rail"></span><span class="pos">P1</span><span class="body"><span class="name">Install</span><span class="desc">Paste the line from your invite into a terminal. It puts <code>htun</code> on your PATH and saves your token, with no admin rights needed.</span></span></div>
+          <div class="lap"><span class="rail"></span><span class="pos">P2</span><span class="body"><span class="name">Share</span><span class="desc"><code>htun http 3000</code> puts whatever runs on port 3000 at your own address, like <code>https://alex.tunnel.yanev.co</code>. It stays the same every time.</span></span></div>
           <div class="lap"><span class="rail"></span><span class="pos">P3</span><span class="body"><span class="name">Watch</span><span class="desc">Open <code>localhost:4040</code> to see every request with its headers and body, and replay any of them with one click.</span></span></div>
         </div>
       </section>
@@ -210,54 +218,86 @@
         <div class="head"><h2 id="features">Built in</h2><span class="eyebrow">What you get</span></div>
         <div class="grid">
           <div class="cell"><span class="num">01</span><span class="k">Real HTTPS</span><p>Every tunnel gets a valid Let's Encrypt certificate. Browsers and webhook senders trust it.</p></div>
-          <div class="cell"><span class="num">02</span><span class="k">Your subdomain</span><p>Pick a name like <code>myapp</code> and keep it. A random one is there when you don't care.</p></div>
+          <div class="cell"><span class="num">02</span><span class="k">Your own name</span><p>Your address is yours alone and never changes, so links you sent yesterday still work today.</p></div>
           <div class="cell"><span class="num">03</span><span class="k">WebSockets</span><p>Upgrades and streaming responses pass straight through, so hot reload and live apps just work.</p></div>
           <div class="cell"><span class="num">04</span><span class="k">Inspector</span><p>A live request log with pretty-printed JSON bodies, plus replay for debugging webhooks.</p></div>
           <div class="cell"><span class="num">05</span><span class="k">Reconnects</span><p>Wi-Fi drops, laptop sleeps: the client reconnects on its own and keeps your address.</p></div>
-          <div class="cell"><span class="num">06</span><span class="k">Any target</span><p>Forward to a port on your Mac, or to any host your Mac can reach, like a device on your LAN.</p></div>
-          <div class="cell"><span class="num">07</span><span class="k">Vite friendly</span><p><code>--rewrite-host</code> sends <code>Host: localhost</code> for dev servers that only answer to it.</p></div>
-          <div class="cell"><span class="num">08</span><span class="k">One binary</span><p>Client, server and a forward proxy in a single Rust executable, with no runtime to install.</p></div>
+          <div class="cell"><span class="num">06</span><span class="k">Any target</span><p>Forward to a local port, or to any host your machine can reach, like a device on your LAN.</p></div>
+          <div class="cell"><span class="num">07</span><span class="k">Password lock</span><p><code>--auth user:pass</code> asks visitors to log in before anything reaches your app.</p></div>
+          <div class="cell"><span class="num">08</span><span class="k">Self-updating</span><p><code>htun update</code> fetches the latest build and checks it against published checksums.</p></div>
         </div>
       </section>
 
       <section class="block" aria-labelledby="how">
         <div class="head"><h2 id="how">Under the hood</h2><span class="eyebrow">How it works</span></div>
-        <p class="lede">Your Mac dials out to the htun server, so nothing on your network needs to open. Each visitor's request travels back down that one connection.</p>
-        <div class="flow" role="img" aria-label="A visitor's browser connects over HTTPS to the htun server, which routes by subdomain and sends the request through one encrypted connection to the htun client on your Mac, which calls your app on localhost">
+        <p class="lede">Your computer dials out to the htun server, so nothing on your network needs to open. Each visitor's request travels back down that one connection.</p>
+        <div class="flow" role="img" aria-label="A visitor's browser connects over HTTPS to the htun server, which routes by subdomain and sends the request through one encrypted connection to the htun client on your computer, which calls your app on localhost">
           <div class="node"><b>Browser</b><small>visitor anywhere</small></div>
           <div class="wire">https</div>
           <div class="node hub"><b>htun server</b><small>tunnel.yanev.co</small></div>
           <div class="wire">one TLS link</div>
-          <div class="node"><b>Your Mac</b><small>htun &rarr; localhost:3000</small></div>
+          <div class="node"><b>Your computer</b><small>htun &rarr; localhost:3000</small></div>
         </div>
         <div class="notes">
           <div class="cell"><span class="k">Outbound only</span><p>The client opens one connection on port 443. It works behind NAT, hotel Wi-Fi and most corporate firewalls.</p></div>
           <div class="cell"><span class="k">Multiplexed</span><p>Every request gets its own stream inside that connection, so a slow download never blocks a fast API call.</p></div>
-          <div class="cell"><span class="k">Token protected</span><p>Only invited tokens can open tunnels, and reserved names belong to their owner.</p></div>
+          <div class="cell"><span class="k">Invite only</span><p>Only invited tokens can open tunnels. Guessing is rate-limited, and every name belongs to one person.</p></div>
         </div>
       </section>
 
       <section class="block" aria-labelledby="cli">
         <div class="head"><h2 id="cli">Cheat sheet</h2><span class="eyebrow">Commands</span></div>
-        <pre class="code"><span class="c"># share port 3000 at a random address</span>
+        <pre class="code"><span class="c"># share port 3000 at your address: https://alex.tunnel.yanev.co</span>
 <span class="p">$ </span>htun http 3000
 
-<span class="c"># keep the same address: https://myapp.tunnel.yanev.co</span>
-<span class="p">$ </span>htun http 3000 --subdomain myapp
+<span class="c"># a second app at the same time: https://alex-2.tunnel.yanev.co</span>
+<span class="p">$ </span>htun http 8000
+
+<span class="c"># only people with the password get through</span>
+<span class="p">$ </span>htun http 3000 --auth team:hunter2
 
 <span class="c"># a Vite or Next dev server that checks the Host header</span>
 <span class="p">$ </span>htun http 5173 --rewrite-host
 
 <span class="c"># something else on your network</span>
-<span class="p">$ </span>htun http 192.168.1.10:8080</pre>
+<span class="p">$ </span>htun http 192.168.1.10:8080
+
+<span class="c"># get the latest version</span>
+<span class="p">$ </span>htun update</pre>
       </section>
 
       <section class="block" aria-labelledby="install">
         <div class="head"><h2 id="install">Got an invite?</h2><span class="eyebrow">Install</span></div>
         <div class="install">
-          <div class="cell"><span class="k">Open Terminal</span><p>Paste the line from your invite. Your personal token is already in it.</p><code class="cmd">curl -fsSL https://tunnel.yanev.co/install.sh | sh -s -- &lt;token&gt;</code></div>
-          <div class="cell"><span class="k">New window</span><p>Open a fresh Terminal window so your shell picks up <code>htun</code>.</p></div>
+          <div class="cell"><span class="k">Paste one line</span><p>Use the line from your invite: your personal token is already in it.</p><span class="os">macOS &middot; Linux &middot; Terminal</span><code class="cmd">curl -fsSL https://tunnel.yanev.co/install.sh | sh -s -- &lt;token&gt;</code><span class="os">Windows &middot; PowerShell</span><code class="cmd">&amp; ([scriptblock]::Create((irm https://tunnel.yanev.co/install.ps1))) &lt;token&gt;</code></div>
+          <div class="cell"><span class="k">New window</span><p>Open a fresh terminal window so it picks up <code>htun</code>.</p></div>
           <div class="cell"><span class="k">Share</span><p>Start your app, then run <code>htun http</code> with its port. The first visit takes a few seconds while the certificate is issued.</p></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="fair">
+        <div class="head"><h2 id="fair">Fair use</h2><span class="eyebrow">Privacy &amp; rules</span></div>
+        <div class="split">
+          <div class="cell">
+            <span class="k">What the server sees</span>
+            <p>Your tunnel's traffic is encrypted on the way in, then decrypted on the tunnel server before it reaches you. So, plainly:</p>
+            <ul>
+              <li>Request logs (address, path, visitor IP) are kept for up to 30 days, to keep out attackers</li>
+              <li>An activity log records when each person opens and closes a tunnel</li>
+              <li>Request and response bodies are not logged</li>
+              <li>Tunnel addresses are public and get found by scanners: lock anything private with <code>--auth</code></li>
+            </ul>
+          </div>
+          <div class="cell">
+            <span class="k">House rules</span>
+            <p>htun is for sharing your own work in progress. Access is a favour between friends and can be withdrawn at any time.</p>
+            <ul>
+              <li>No phishing, malware, spam or anything illegal</li>
+              <li>No pages that pretend to be another site or company</li>
+              <li>Don't share your token; ask for one for each person</li>
+              <li>Not for production hosting or heavy traffic</li>
+            </ul>
+          </div>
         </div>
       </section>
 

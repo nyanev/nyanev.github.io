@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PR Open Comments: only the review threads still waiting on you</title>
-<meta name="description" content="PR Open Comments is a free Chrome extension for GitHub pull requests. One click hides commits, events, resolved threads and untouched files, and leaves only the unresolved review comments.">
+<meta name="description" content="PR Open Comments is a free Chrome extension for GitHub pull requests. One click hides commits, events and resolved threads, puts the files with open comments first, and can hide test files too.">
 <meta name="theme-color" content="#0D0D0F">
 <link rel="canonical" href="https://yanev.co/pr-open-comments/">
 <meta property="og:title" content="PR Open Comments: only the review threads still waiting on you">
@@ -82,6 +82,14 @@
   .tabs b { color: var(--fg); font-weight: 600; box-shadow: 0 11px 0 -9px #F78166; }
   .hidden-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 7px 10px; border: 1px dashed var(--line); border-radius: 6px; color: #6E6E78; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.25); }
   .hidden-row::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #3A3A40; flex: none; }
+  .other-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: #1B1B1F; font: 12px var(--mono); color: var(--fg); }
+  .other-row small { font: 600 11px -apple-system, BlinkMacSystemFont, sans-serif; color: #3FB950; }
+  .tabs .stat { margin-left: auto; font-weight: 600; color: #3FB950; }
+  .tabs .stat s { text-decoration: none; color: #F85149; }
+  .tabs .stat em { font-style: normal; margin-left: 6px; padding-left: 7px; border-left: 1px solid var(--line); color: var(--fg3); font-weight: 400; }
+  .pills { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+  .pill.ghost { background: #1E1E22; border: 1px solid var(--line); box-shadow: none; color: var(--fg2); }
+  .pill.ghost::before { display: none; }
   .file { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
   .file-head { padding: 6px 10px; background: #1B1B1F; font: 12px var(--mono); color: var(--fg); }
   .file pre { margin: 0; padding: 4px 0; overflow-x: auto; font: 11.5px/1.65 var(--mono); color: var(--fg3); background: rgba(46,160,67,.08); }
@@ -92,7 +100,7 @@
   .thread p { margin: 4px 0 0; }
   .thread .actions { display: flex; gap: 6px; margin-top: 8px; }
   .thread .actions span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; color: var(--fg2); }
-  .pill { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; box-shadow: 0 6px 18px rgba(61,139,255,.35); }
+  .pill { display: flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; box-shadow: 0 6px 18px rgba(61,139,255,.35); }
   .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
   .pill i { font-style: normal; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,.25); }
 
@@ -160,7 +168,7 @@
         <div class="hero-copy">
           <h1>PR Open<br>Comments</h1>
           <p class="tagline">Just the comments.<br><em>Still open.</em></p>
-          <p class="intro">A busy pull request buries the review comments that still need an answer under commits, bot posts, resolved threads and files nobody commented on. One click on GitHub hides all of that and leaves only the open threads.</p>
+          <p class="intro">A busy pull request buries the review comments that still need an answer under commits, bot posts, resolved threads and files nobody commented on. One click on GitHub hides the noise and puts the files with open threads on top. Another hides the tests.</p>
           <div class="cta">
             <a class="btn" href="https://github.com/nyanev/pr-review-comments/archive/refs/heads/main.zip">
               <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span>
@@ -170,28 +178,27 @@
           </div>
         </div>
 
-        <div class="shot" role="img" aria-label="A GitHub pull request with the filter on: commits, a bot comment and a resolved thread are struck out, one file shows a few lines of code around an open review comment, and a blue 'Open comments only 1' button sits in the bottom corner">
+        <div class="shot" role="img" aria-label="A GitHub pull request's Files changed tab with the filter on: the file with an open review comment is first, trimmed to a few lines around the comment, the other files follow below, the header shows the line count with and without tests, and 'Hide tests' and 'Open comments only 1' buttons sit in the bottom corner">
           <div class="win" aria-hidden="true">
             <div class="win-bar"><i></i><i></i><i></i><span>github.com/acme/api/pull/482/changes</span></div>
             <div class="win-body">
-              <div class="tabs"><span>Conversation</span><span>Commits</span><b>Files changed</b></div>
-              <div class="hidden-row">README.md</div>
-              <div class="hidden-row">src/routes/index.ts &middot; 2 resolved</div>
+              <div class="tabs"><span>Conversation</span><b>Files changed</b><span class="stat">+412 <s>&minus;38</s><em>without tests</em> +268 <s>&minus;30</s></span></div>
               <div class="file">
                 <div class="file-head">src/billing/invoice.ts</div>
 <pre><span><span class="ln">141</span>  const total = items.reduce(sum, 0)</span><span><span class="ln">142</span>  if (total &gt; limit) {</span></pre>
                 <div class="thread"><b>maria</b> &middot; 2h ago<p>This skips tax on discounted items. Should the discount apply after tax?</p><div class="actions"><span>Reply</span><span>Resolve</span></div></div>
 <pre><span><span class="ln">143</span>    throw new LimitError(total)</span></pre>
               </div>
-              <div class="hidden-row">package-lock.json</div>
-              <div class="pill">Open comments only <i>1</i></div>
+              <div class="other-row">README.md <small>+6</small></div>
+              <div class="other-row">src/routes/index.ts <small>+41</small></div>
+              <div class="pills"><div class="pill ghost">Hide tests</div><div class="pill">Open comments only <i>1</i></div></div>
             </div>
           </div>
         </div>
       </section>
 
       <section class="block" aria-labelledby="what">
-        <div class="head"><h2 id="what">What it hides</h2><span class="eyebrow">Both tabs</span></div>
+        <div class="head"><h2 id="what">What it does</h2><span class="eyebrow">Both tabs</span></div>
         <div class="split">
           <div class="cell">
             <span class="k">Conversation</span>
@@ -205,11 +212,11 @@
           </div>
           <div class="cell">
             <span class="k">Files changed</span>
-            <p>Only files with an open thread stay, trimmed to the lines around it.</p>
+            <p>Every file stays. The ones waiting on you come first.</p>
             <ul>
-              <li class="off">Files with no comments, or only resolved ones</li>
-              <li class="off">Their entries in the file tree</li>
-              <li class="off">Code more than 3 lines from an open thread</li>
+              <li>Files with open threads move to the top</li>
+              <li class="off">In those, code more than 3 lines from an open thread</li>
+              <li>Every other file follows below, in full</li>
               <li>Large files that need "Load Diff" are loaded for you</li>
             </ul>
           </div>
@@ -223,6 +230,8 @@
           <div class="cell"><span class="num">02</span><span class="k">Live count</span><p>The button shows how many threads are still open, and the number drops as you resolve them.</p></div>
           <div class="cell"><span class="num">03</span><span class="k">Nothing removed</span><p>It only hides parts of the page. Turn it off and the full pull request is back.</p></div>
           <div class="cell"><span class="num">04</span><span class="k">Remembers</span><p>Leave it on and it stays on as you move between tabs and pull requests.</p></div>
+          <div class="cell"><span class="num">05</span><span class="k">Hide tests</span><p>A second button hides test files, their place in the file tree, and comments on them. Works with or without the filter.</p></div>
+          <div class="cell"><span class="num">06</span><span class="k">Lines without tests</span><p>Next to GitHub's <code>+N &minus;M</code> in the header you also see the count without test files, so you know how much real code changed.</p></div>
         </div>
       </section>
 
@@ -244,13 +253,13 @@
             <ul>
               <li>Runs only on github.com</li>
               <li>Collects nothing and sends nothing anywhere</li>
-              <li>Stores one setting: whether the filter is on</li>
+              <li>Stores two settings: whether each button is on</li>
             </ul>
           </div>
           <div class="cell">
             <span class="k">Good to know</span>
             <ul>
-              <li>To find threads in files that haven't loaded yet, it reloads the pull request page from GitHub in the background, as you</li>
+              <li>To find threads in files that haven't loaded yet, and to count lines per file, it reloads the pull request's Files changed page from GitHub in the background, as you</li>
               <li>Outdated comments (on code that has since changed) show only on Conversation, because GitHub leaves them out of the diff</li>
             </ul>
           </div>
